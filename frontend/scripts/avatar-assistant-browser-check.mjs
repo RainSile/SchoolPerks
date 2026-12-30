@@ -69,7 +69,13 @@ try {
   })
   await page.goto(origin + '/account')
   const avatarPicker = page.getByRole('dialog', { name: '换个头像', exact: true })
-  async function openPicker() { await page.getByRole('button', { name: '更换头像', exact: true }).click(); await avatarPicker.waitFor() }
+  async function openPicker() {
+    await page.getByRole('button', { name: '更换头像', exact: true }).click()
+    await avatarPicker.waitFor()
+    // Storage capabilities are fetched on every mount. setInputFiles can bypass a disabled input.
+    await avatarPicker.getByRole('button', { name: '挑张照片做头像' }).click({ trial: true })
+    assert.ok(await avatarPicker.locator('.avatar-file-input').isEnabled())
+  }
   await openPicker()
   assert.equal(await avatarPicker.locator('.avatar-option').count(), 4)
   assert.equal(await avatarPicker.locator('.avatar-option').allInnerTexts().then(values => values.join('')), '')

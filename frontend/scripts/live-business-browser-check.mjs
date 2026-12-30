@@ -66,7 +66,12 @@ try {
     })
     await user.goto(origin + '/nearby')
     await user.getByRole('heading', { name: '附近商家', exact: true }).waitFor()
-    await user.waitForFunction(() => window.AMap && document.querySelector('.amap-canvas:not(.amap-hidden)') && document.querySelector('.amap-canvas canvas'), null, { timeout: 35000 })
+    await user.waitForFunction(() => {
+      const map = document.querySelector('.amap-canvas:not(.amap-hidden) .amap-maps')
+      // AMap supports both WebGL and image tiles. Pixel and proxy assertions below apply to both.
+      return window.AMap && map && (map.querySelector('canvas') ||
+        [...map.querySelectorAll('img')].some(tile => tile.complete && tile.naturalWidth >= 128))
+    }, null, { timeout: 35000 })
     assert.equal(await user.getByRole('button', { name: '重试加载地图' }).count(), 0)
     await user.getByLabel('WGS84 经度').fill('116.4')
     await user.getByLabel('WGS84 纬度').fill('39.9')
@@ -100,10 +105,10 @@ try {
     await user.screenshot({ path: join(process.env.CAMPUS_BUSINESS_EVIDENCE_DIR, 'map-live.png'), fullPage: true })
     assert.ok(visual.sampledColors >= 128 && visual.coloredSamples >= 500, 'Map stayed visually blank despite SDK/proxy initialization; inspect the saved real screenshot')
     assert.deepEqual(errors, [])
-    steps.push('Real AMap SDK auto-loads without a manual map action; canvas rendered and actual proxy resource succeeded')
+    steps.push('Real AMap SDK auto-loads without a manual map action; map rendered and actual proxy resource succeeded')
     steps.push('Synthetic WGS84 coordinates -> actual MySQL nearby query -> own merchant list')
     await writeFile(join(process.env.CAMPUS_BUSINESS_EVIDENCE_DIR, 'map-live-result.json'), JSON.stringify({ passed: true, evidence: 'E+X', steps, proxyResponses, providerErrors, visual, assistantFlowsTested: false, syntheticCoordinates: true }, null, 2))
-    console.log('PASS: real map SDK auto-load, canvas, provider proxy and actual nearby business query.')
+    console.log('PASS: real map SDK auto-load, map pixels, provider proxy and actual nearby business query.')
   } else {
   const owner = await login('MERCHANT', '/merchant')
   if (process.env.CAMPUS_LIVE_QUALIFICATION_FILE_ID) {

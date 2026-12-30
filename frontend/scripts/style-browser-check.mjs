@@ -209,7 +209,7 @@ try {
       releaseClaim()
       await page.getByText('优惠券已放入我的券包，可前往查看并到店使用。',{exact:true}).waitFor()
       assert.equal(await page.locator('.ticket-tear').count(),0,'Reduced motion uses static confirmation')
-      await page.getByRole('button',{name:'给课间，加点咖啡香 找找咖啡优惠'}).click()
+      await page.getByRole('button',{name:'课间咖啡，查找咖啡优惠'}).click()
       await page.getByRole('heading',{name:'给午后加一点咖啡香',exact:true}).waitFor()
       await page.waitForFunction(() => document.querySelectorAll('.coupon-ticket').length === 1)
       assert.equal(await page.locator('.coupon-ticket').count(),1,'Discovery note must query actual coupon data')
