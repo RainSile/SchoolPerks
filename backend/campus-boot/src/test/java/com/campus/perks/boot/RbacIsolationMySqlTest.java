@@ -130,11 +130,15 @@ class RbacIsolationMySqlTest {
     call("GET", "/admin/accounts", token(user), null).andExpect(status().isForbidden());
   }
 
+  long adminWithoutBusinessAccess() {
+    return admin;
+  }
+
   @Test
   void privateApisRejectOtherPortalsEvenWhenPathsAreManuallyEntered() throws Exception {
     call("GET", "/orders", token(merchant), null).andExpect(status().isForbidden());
     call("GET", "/users/me/merchants", token(user), null).andExpect(status().isForbidden());
-    call("GET", "/users/me/posts", token(admin), null).andExpect(status().isForbidden());
+    call("GET", "/users/me/posts", token(adminWithoutBusinessAccess()), null).andExpect(status().isForbidden());
     call("GET", "/admin/accounts", token(merchant), null).andExpect(status().isForbidden());
   }
 

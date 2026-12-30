@@ -61,6 +61,7 @@ class DemoDataProvisioningTest {
   @Autowired CouponService coupons;
   @Autowired PostService posts;
   @Autowired UserService profiles;
+  @Autowired com.campus.perks.file.service.FileService files;
   @Autowired UserPermissions permissions;
   @Autowired CampusReviewPort campusReviews;
   @Autowired SearchChangeEvents searchEvents;
@@ -178,6 +179,38 @@ class DemoDataProvisioningTest {
     for (long id : users.values()) audit("USER", id, "DEMO_ACCOUNT_IMPORTED");
   }
 
+  // V15 requires a confirmed private image belonging to the applicant. Only synthetic data.
+  private String uploadDemoCard() {
+    var image = new java.awt.image.BufferedImage(480, 160, java.awt.image.BufferedImage.TYPE_INT_RGB);
+    var graphics = image.createGraphics();
+    try {
+      graphics.drawString("DEMO ONLY - NOT A VALID STUDENT CARD", 24, 54);
+      graphics.drawString("DEMO20261023", 24, 94);
+    } finally {
+      graphics.dispose();
+    }
+    try {
+      var bytes = new java.io.ByteArrayOutputStream();
+      if (!javax.imageio.ImageIO.write(image, "png", bytes))
+        throw new IllegalStateException("PNG writer unavailable");
+      var ticket = files.create(new com.campus.perks.file.dto.CreateUploadRequest(
+          "demo-only.png", "image/png", bytes.size(), "STUDENT_CARD"));
+      var put = java.net.http.HttpRequest.newBuilder(ticket.uploadUrl())
+          .timeout(Duration.ofSeconds(20))
+          .header("Content-Type", ticket.contentType())
+          .PUT(java.net.http.HttpRequest.BodyPublishers.ofByteArray(bytes.toByteArray())).build();
+      int code = java.net.http.HttpClient.newHttpClient()
+          .send(put, java.net.http.HttpResponse.BodyHandlers.discarding()).statusCode();
+      if (code != 200) throw new IllegalStateException("Demo card upload failed: HTTP " + code);
+      return files.complete(ticket.id()).id();
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new IllegalStateException("Demo card upload interrupted");
+    } catch (java.io.IOException e) {
+      throw new IllegalStateException("Demo card upload failed");
+    }
+  }
+
   private void schoolData() {
     schools.put("haitang", insert("INSERT INTO campus_school(name) VALUES(?)", "演示·海棠大学"));
     schools.put("qinghe", insert("INSERT INTO campus_school(name) VALUES(?)", "演示·青禾职业技术学院"));
@@ -188,7 +221,7 @@ class DemoDataProvisioningTest {
                 profiles.apply(
                     "" + users.get("verified"),
                     new CreateCampusVerificationRequest(
-                        "" + schools.get("haitang"), "演示学生", "DEMO20261023")));
+                        "" + schools.get("haitang"), "演示学生", "DEMO20261023", uploadDemoCard())));
     as("admin", () -> campusReviews.decide(request.id(), "APPROVED", "演示数据：虚构学生身份，仅用于本机功能验收"));
   }
 

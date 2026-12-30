@@ -49,6 +49,11 @@ class BusinessReadChainsMySqlTest extends RbacIsolationMySqlTest {
   long school, store, unrelatedMerchant, unrelatedStore, restrictedAdmin;
   String file;
 
+  @Override
+  long adminWithoutBusinessAccess() {
+    return restrictedAdmin;
+  }
+
   @BeforeEach
   void businessFixtures() {
     restrictedAdmin = account("ADMIN");
@@ -506,10 +511,13 @@ class BusinessReadChainsMySqlTest extends RbacIsolationMySqlTest {
         .andExpect(status().isNotFound());
   }
 
+  @org.springframework.beans.factory.annotation.Value("${campus.integrations.amap.enabled}")
+  boolean mapEnabled;
+
   @Test
-  void businessUnconfiguredMapProxyFailsExplicitlyWithoutProviderCalls() throws Exception {
+  void businessMapProxyRejectsUnsupportedPathsBeforeCallingProvider() throws Exception {
     request("GET", "/maps/_AMapService/v4/unauthorized/resource", 0, null)
-        .andExpect(status().isServiceUnavailable());
+        .andExpect(mapEnabled ? status().isNotFound() : status().isServiceUnavailable());
   }
 
   @Test
@@ -537,6 +545,7 @@ class BusinessReadChainsMySqlTest extends RbacIsolationMySqlTest {
                 .header("Authorization", token(admin)))
         .andExpect(status().isOk());
     read("/orders", admin);
+    read("/users/me/posts", admin);
     read("/admin/accounts", admin);
     read("/admin/campus-verifications", admin);
     read("/admin/merchant-applications", admin);

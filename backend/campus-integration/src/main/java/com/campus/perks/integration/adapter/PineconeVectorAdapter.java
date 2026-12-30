@@ -90,16 +90,30 @@ public class PineconeVectorAdapter implements VectorSearchPort {
       try (var in = response.body()) {
         bytes = in.readNBytes(2 * 1024 * 1024 + 1);
       }
-      if (bytes.length > 2 * 1024 * 1024
-          || response.statusCode() < 200
-          || response.statusCode() >= 300) throw new IllegalStateException();
-      return bytes.length == 0 ? json.createObjectNode() : json.readTree(bytes);
+      if (bytes.length > 2 * 1024 * 1024) throw new IllegalStateException();
+      return parseResponse(json, action, response.statusCode(), bytes);
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
       throw unavailable();
     } catch (Exception e) {
       throw unavailable();
     }
+  }
+
+  static JsonNode parseResponse(ObjectMapper json, String action, int status, byte[] bytes)
+      throws java.io.IOException {
+    if (status >= 200 && status < 300)
+      return bytes.length == 0 ? json.createObjectNode() : json.readTree(bytes);
+    // Before the first upsert there is no namespace. A tombstone already holds in that case.
+    // Never mask a missing index, a wrong endpoint or a failure to read/write a document.
+    if (status == 404 && "delete".equals(action)) {
+      var body = json.readTree(bytes);
+      if (body != null
+          && "NOT_FOUND".equals(body.path("error").path("code").asText())
+          && "Namespace not found".equals(body.path("error").path("message").asText()))
+        return json.createObjectNode();
+    }
+    throw new IllegalStateException();
   }
 
   private ApplicationException unavailable() {

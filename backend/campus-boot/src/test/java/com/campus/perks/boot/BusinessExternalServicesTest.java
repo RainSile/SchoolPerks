@@ -10,7 +10,8 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
-import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
@@ -39,6 +40,8 @@ import org.springframework.test.context.ActiveProfiles;
       "campus.infrastructure.rabbit.retry-delay=1s"
     })
 @ActiveProfiles("local")
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@org.springframework.test.annotation.DirtiesContext
 class BusinessExternalServicesTest {
   @Autowired SearchEnginePort engine;
   @Autowired RateLimitPort limiter;
@@ -107,8 +110,17 @@ class BusinessExternalServicesTest {
     assertThat(engine.candidates("校园", null, null, 2)).isNotNull().hasSizeLessThanOrEqualTo(2);
   }
 
-  @AfterEach
+  // The transport caches its publishing channel and declares queues only when opening it.
+  // Do not remove the broker topology while another test still uses that channel.
+  @AfterAll
   void deleteOnlyThisRunsTemporaryQueues() throws Exception {
+    synchronized (rabbit) {
+      rabbit.close();
+      deleteTestQueues();
+    }
+  }
+
+  private void deleteTestQueues() throws Exception {
     var properties = infra.rabbit();
     if (!properties.enabled()) return;
     if (!properties.queue().startsWith("campus.business-test.")
