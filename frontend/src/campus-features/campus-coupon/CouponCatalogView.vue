@@ -24,6 +24,12 @@ const merchantCount = computed(() => new Set(rows.value.map(row => row.merchantI
 const campusCount = computed(() => rows.value.filter(row => row.campusOnly).length)
 const currentSchool = computed(() => schools.value.find(s => s.id === school.value)?.name ?? '全部校园')
 async function findTopic(value: string) { keyword.value = value; await load() }
+const catalog = ref<HTMLElement>()
+async function showOffer(topic: 'coffee' | 'campus') {
+  filter.value = topic === 'campus' ? 'campus' : 'all'
+  await findTopic(topic === 'coffee' ? '咖啡' : '')
+  catalog.value?.scrollIntoView({ block: 'nearest' })
+}
 function date(value: string) { return new Date(value).toLocaleString('zh-CN', { year: '2-digit', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }) }
 function unavailable(row: PublicCoupon) { return row.remainingStock === 0 || now.value < Date.parse(row.validFrom) || now.value >= Date.parse(row.validUntil) }
 function state(row: PublicCoupon) { return row.remainingStock === 0 ? '已领完' : now.value < Date.parse(row.validFrom) ? '尚未开始' : now.value >= Date.parse(row.validUntil) ? '已结束' : '领取优惠' }
@@ -59,7 +65,6 @@ async function claim(row: PublicCoupon) {
   <section class="coupon-discovery">
     <div class="discovery-intro">
       <CampusOrnament kind="clip" class="intro-fastener" />
-      <CampusCarousel />
       <div class="discovery-copy">
         <h1>发现校园周边的好优惠</h1>
         <p>从一顿午饭、一杯咖啡开始，<br />把周边生活逛出新发现。</p>
@@ -75,8 +80,9 @@ async function claim(row: PublicCoupon) {
           </RouterLink>
         </nav>
       </div>
+      <CampusCarousel @filter="showOffer" />
     </div>
-    <div class="discovery-layout">
+    <div ref="catalog" class="discovery-layout">
       <div class="discovery-main">
         <form class="inline-form discovery-filters" @submit.prevent="load()">
           <div><label for="couponKeyword">优惠关键词</label><input id="couponKeyword" v-model="keyword" maxlength="100" placeholder="今天想吃点什么、逛点什么？" /></div>
@@ -110,7 +116,9 @@ async function claim(row: PublicCoupon) {
 </template>
 <style scoped>
 .discovery-intro {
-  padding: 25px 28px;
+  display: grid;
+  grid-template-columns: max(34%, 275px) 1fr;
+  align-items: center;
   margin-bottom: 24px;
   position: relative;
   background: #edf3ff;
@@ -129,7 +137,11 @@ async function claim(row: PublicCoupon) {
   .board-note:hover .ticket-wallet-art { transform: rotate(4deg) translateY(-2px); }
 }
 
-.discovery-copy { position: relative; width: fit-content; }
+.discovery-copy { padding: 20px clamp(14px, 2vw, 28px); }
+@media (max-width: 740px) {
+  .discovery-intro { grid-template-columns: 1fr; }
+  .discovery-copy { padding: 18px 14px 10px; }
+}
 .discovery-copy h1 { font-size: clamp(22px, 2.6vw, 32px); line-height: 1.45; color: var(--campus-blue-strong); margin: 0 0 9px; }
 .discovery-copy p { color: #455a7a; font-size: 14px; line-height: 1.85; margin: 0; }
 .notice-slips { display: flex; width: fit-content; gap: 12px; margin-top: 18px; }
@@ -142,7 +154,7 @@ async function claim(row: PublicCoupon) {
 .notice-slip:is(:hover,:focus-visible) { border-color: var(--campus-blue); background: #fff9ea; }
 .notice-slip:disabled { cursor: wait; }
 @media (max-width: 680px) {
-  .discovery-intro { padding: 18px 14px 12px; margin-bottom: 18px; }
+  .discovery-intro { margin-bottom: 18px; }
   .discovery-copy h1 { font-size: clamp(18px, 5vw, 23px); }
   .discovery-copy p { font-size: 12px; }
   .notice-slips { gap: 7px; }
@@ -238,7 +250,7 @@ async function claim(row: PublicCoupon) {
   .campus-board { grid-template-columns: 1fr; gap: 0; }.board-title { margin: 15px 0 20px; }.board-note { margin-top: 0; }.board-section { padding-block: 18px; }.coupon-loading { grid-template-columns: 1fr; }
 }
 @media (max-width: 360px) {
-  .discovery-intro { padding-inline: 8px; }
+  .discovery-copy { padding-inline: 8px; }
   .notice-slips { gap: 3px; }
 }
 @media(prefers-reduced-motion: reduce) { .ticket-tear,.is-tearing .ticket-content { animation: none; } }
