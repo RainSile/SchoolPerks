@@ -1,37 +1,16 @@
-**在线体验：[https://38.76.217.157/app](https://38.76.217.157/app)**
-
 # SchoolPerks · 校园周边优惠
 
-<!-- campus-sms-20261028-start -->
-## 阿里云号码认证短信已接入
+**[在线体验](https://38.76.217.157/app) · [页面预览](#页面预览) · [前端源码](https://github.com/RainSile/SchoolPerks/tree/campus-frontend/frontend) · [后端源码](https://github.com/RainSile/SchoolPerks/tree/campus-backend/backend) · [技术文档](https://github.com/RainSile/SchoolPerks/tree/campus-doc)**
 
-注册、验证码登录、找回密码已使用 PNVS 生成与核验，独立用途、一次性消费、手机号绑定及错误次数保护保留。28项认证数据库测试、3次真实短信业务验证及完整SDK回归通过；测试数据回滚，密钥与真实测试手机号不公开。
+SchoolPerks 帮助学生找到校园附近能用的优惠。学生可以按校区筛选，查看门店位置、使用条件和剩余名额，领券后到店出示凭据。商家在工作台核销，管理员负责入驻审核和平台运营。
 
-公开配置默认关闭；后续已按用户授权部署包含V13的新包并注入私有短信配置。生产不返回验证码且不自动更换指定签名。
+项目采用 Vue 3、TypeScript 和 Spring Boot 3，支持桌面和手机浏览器。
 
-[接入、配置、测试与费用边界](https://github.com/RainSile/SchoolPerks/blob/campus-doc/docs/ALIYUN-PNVS-SETUP.md)
-手机收件后续确认：共3次发送，用户实际收到2条，另1次待核实；接口专项通过不代表全部送达。已登记 SMS-ACCEPTANCE-001，暂不补发。
+## 从哪里开始
 
-2026-10-28 后续部署已完成：最新前后端与V13已上线，云端启用真实PNVS并关闭模拟。健康检查、16项公网接口检查、桌面/手机页面和云端只读核验连通性通过，本次部署新增短信0次；此前手机收件2/3仍待核实。
-
-<!-- campus-sms-20261028-end -->
-
-
-连接同学、周边商家与校园生活的优惠聚合分享平台。围绕发现优惠、领券到店、套餐交易和探店分享，提供用户、商家、管理员三个独立入口。
-
-**项目导航：[前端工程](https://github.com/RainSile/SchoolPerks/tree/campus-frontend) · [后端工程](https://github.com/RainSile/SchoolPerks/tree/campus-backend) · [技术文档](https://github.com/RainSile/SchoolPerks/tree/campus-doc)**
-
-## 分支说明
-
-`main` 用于项目介绍、页面展示与导航；源码和详细工程文档分别维护：
-
-| 分支 | 内容 | 开始使用 |
-| --- | --- | --- |
-| [campus-frontend](https://github.com/RainSile/SchoolPerks/tree/campus-frontend) | `frontend/`：Vue 3 应用 | [前端 README](https://github.com/RainSile/SchoolPerks/blob/campus-frontend/README.md) |
-| [campus-backend](https://github.com/RainSile/SchoolPerks/tree/campus-backend) | `backend/`：Java 多模块服务，附构建验证脚本与部署模板 | [后端 README](https://github.com/RainSile/SchoolPerks/blob/campus-backend/README.md) |
-| [campus-doc](https://github.com/RainSile/SchoolPerks/tree/campus-doc) | 架构、接口、数据库、依赖、配置与设计说明 | [文档目录](https://github.com/RainSile/SchoolPerks/blob/campus-doc/README.md) |
-
-前后端各自只在对应分支根目录保留一份项目 README。字体来源说明和许可随前端素材保留。
+- **想试用优惠券** → 打开在线体验，选择校区，查看优惠详情。登录领取后，在券包查看有效期和核销凭据。
+- **想了解交易流程** → 从套餐下单和拼团开始，查看[业务规则](https://github.com/RainSile/SchoolPerks/blob/campus-doc/docs/BUSINESS-RULES.md)与[支付宝沙箱支付及退款记录](https://github.com/RainSile/SchoolPerks/blob/campus-doc/docs/ALIPAY-CLOUD-ACCEPTANCE.md)。
+- **想在本地运行** → 先[获取前后端工程](#获取与运行)，再按[配置说明](https://github.com/RainSile/SchoolPerks/blob/campus-doc/docs/CONFIGURATION.md)启用所需服务。默认分支只提供项目介绍和截图。
 
 ## 功能概览
 
@@ -80,6 +59,16 @@
 
 </details>
 
+## 分支说明
+
+`main` 用于项目介绍、页面展示与导航；源码和详细工程文档分别维护：
+
+| 分支 | 内容 | 开始使用 |
+| --- | --- | --- |
+| [campus-frontend](https://github.com/RainSile/SchoolPerks/tree/campus-frontend) | `frontend/`：Vue 3 应用 | [前端 README](https://github.com/RainSile/SchoolPerks/blob/campus-frontend/README.md) |
+| [campus-backend](https://github.com/RainSile/SchoolPerks/tree/campus-backend) | `backend/`：Java 多模块服务，附构建验证脚本与部署模板 | [后端 README](https://github.com/RainSile/SchoolPerks/blob/campus-backend/README.md) |
+| [campus-doc](https://github.com/RainSile/SchoolPerks/tree/campus-doc) | 架构、接口、数据库、依赖、配置与设计说明 | [文档目录](https://github.com/RainSile/SchoolPerks/blob/campus-doc/README.md) |
+
 ## 技术栈
 
 | 层次 | 技术 |
@@ -104,12 +93,33 @@ git clone --branch campus-backend --single-branch https://github.com/RainSile/Sc
 
 前端需要 Node.js 22.12+，后端需要 JDK 17 和 Maven 3.6.3+。进入各工程后按其根目录 README 配置并构建；后端默认 skeleton profile 不连接数据库，启用完整业务需配置独立数据库与认证密钥。
 
-## 许可证
+## 开发文档
 
-项目沿用 [Apache License 2.0](LICENSE)。第三方字体按随附的 OFL 许可分发，来源与派生说明见[前端字体记录](https://github.com/RainSile/SchoolPerks/blob/campus-frontend/frontend/public/fonts/README.md)。
+| 任务 | 参考资料 |
+| --- | --- |
+| 理解系统结构 | [架构设计](https://github.com/RainSile/SchoolPerks/blob/campus-doc/docs/ARCHITECTURE.md) · [数据库](https://github.com/RainSile/SchoolPerks/blob/campus-doc/docs/DATABASE.md) · [接口约定](https://github.com/RainSile/SchoolPerks/blob/campus-doc/docs/API-CONTRACTS.md) |
+| 接入业务服务 | [搜索](https://github.com/RainSile/SchoolPerks/blob/campus-doc/docs/SEARCH-SETUP.md) · [文件存储](https://github.com/RainSile/SchoolPerks/blob/campus-doc/docs/MINIO-SETUP.md) · [短信认证](https://github.com/RainSile/SchoolPerks/blob/campus-doc/docs/ALIYUN-PNVS-SETUP.md) · [支付宝沙箱](https://github.com/RainSile/SchoolPerks/blob/campus-doc/docs/ALIPAY-SANDBOX-SETUP.md) |
+| 验证功能 | [测试指南](https://github.com/RainSile/SchoolPerks/blob/campus-doc/docs/TESTING.md) · [业务用例](https://github.com/RainSile/SchoolPerks/blob/campus-doc/docs/BUSINESS-TEST-CASES.md) · [助手权限](https://github.com/RainSile/SchoolPerks/blob/campus-doc/docs/ASSISTANT-BUSINESS-APIS.md) |
+
+<details>
+<summary>2026 年 10 月接入与验收记录（仅反映当时环境）</summary>
+
+<!-- campus-sms-20261028-start -->
+### 阿里云号码认证短信已接入
+
+注册、验证码登录、找回密码已使用 PNVS 生成与核验，独立用途、一次性消费、手机号绑定及错误次数保护保留。28项认证数据库测试、3次真实短信业务验证及完整SDK回归通过；测试数据回滚，密钥与真实测试手机号不公开。
+
+公开配置默认关闭；后续已按用户授权部署包含V13的新包并注入私有短信配置。生产不返回验证码且不自动更换指定签名。
+
+[接入、配置、测试与费用边界](https://github.com/RainSile/SchoolPerks/blob/campus-doc/docs/ALIYUN-PNVS-SETUP.md)
+手机收件后续确认：共3次发送，用户实际收到2条，另1次待核实；接口专项通过不代表全部送达。已登记 SMS-ACCEPTANCE-001，暂不补发。
+
+2026-10-28 后续部署已完成：最新前后端与V13已上线，云端启用真实PNVS并关闭模拟。健康检查、16项公网接口检查、桌面/手机页面和云端只读核验连通性通过，本次部署新增短信0次；此前手机收件2/3仍待核实。
+
+<!-- campus-sms-20261028-end -->
 
 <!-- campus-release-20261026-start -->
-## 最近更新
+### 智能助手与搜索
 
 智能助手新增真正的流式输出、安全 Markdown、多步业务操作和明确的角色权限。平台管理员可在显式授权后跨端调用业务 API，个人会话继续隔离。
 
@@ -119,7 +129,7 @@ git clone --branch campus-backend --single-branch https://github.com/RainSile/Sc
 <!-- campus-release-20261026-end -->
 
 <!-- campus-minio-20261027-start -->
-## MinIO已接入
+### MinIO已接入
 
 商家资质和社区图片已接入私有MinIO，支持真实上传、封存与权限控制下载。轻量部署使用256MiB内存上限、1GiB桶配额，实测约106MiB；发布前30项相关检查通过，数据库56表摘要一致。
 
@@ -127,11 +137,17 @@ git clone --branch campus-backend --single-branch https://github.com/RainSile/Sc
 <!-- campus-minio-20261027-end -->
 
 <!-- campus-cloud-20261028-start -->
-## 云端部署与沙箱回调验收
+### 云端部署与沙箱回调验收
 
 前后端及独立 MySQL 已部署，原中间件保留并通过配置化加密连接访问。真实 0.01 元沙箱付款、HTTPS 签名回调与正常业务退款已通过，临时验收权限已清理；本机源库 56 表摘要未改变。
 
 [部署与迁移](https://github.com/RainSile/SchoolPerks/blob/campus-doc/docs/CLOUD-DEPLOYMENT.md) · [部署验收与覆盖边界](https://github.com/RainSile/SchoolPerks/blob/campus-doc/docs/CLOUD-ACCEPTANCE.md) · [实际支付及退款](https://github.com/RainSile/SchoolPerks/blob/campus-doc/docs/ALIPAY-CLOUD-ACCEPTANCE.md)
 
-网页收银台账号密码方式的供应商安全组件异常单独记录；短信后续实现与真实专项见本文顶部，公网更新另行执行。付款由真实沙箱钱包完成，不以接口配置成功代替付款。服务器地址、密钥、账号及数据库备份均不进入源码；业务参数通过私有配置修改。
+网页收银台账号密码方式的供应商安全组件异常单独记录；短信后续实现与真实专项见本节短信记录，公网更新另行执行。付款由真实沙箱钱包完成，不以接口配置成功代替付款。服务器地址、密钥、账号及数据库备份均不进入源码；业务参数通过私有配置修改。
 <!-- campus-cloud-20261028-end -->
+
+</details>
+
+## 许可证
+
+项目沿用 [Apache License 2.0](LICENSE)。第三方字体按随附的 OFL 许可分发，来源与派生说明见[前端字体记录](https://github.com/RainSile/SchoolPerks/blob/campus-frontend/frontend/public/fonts/README.md)。
